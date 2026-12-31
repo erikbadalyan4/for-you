@@ -1,0 +1,699 @@
+/* =========================================================
+   Новогоднее поздравление — Mobile-First стили (iOS Safari ready)
+   ========================================================= */
+
+:root {
+  --bg-top: #0b1526;
+  --bg-mid: #13253d;
+  --bg-bottom: #0d192b;
+  --gold: #f5d380;
+  --gold-soft: rgba(245, 211, 128, 0.35);
+  --cream-paper: #fbf4e4;
+  --cream-border: #eadbc0;
+  --ink-dark: #4a2c2a;
+  --ink-caption: #2c2523;
+  --polaroid-white: #faf8f5;
+  --font-ui: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: 'Caveat', 'Marck Script', cursive;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-ui);
+  color: #f4f6fa;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(245, 211, 128, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 35%, rgba(92, 148, 214, 0.14), transparent 50%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Canvas для снега, огоньков и салюта */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 45;
+}
+
+/* Гирлянда сверху */
+.garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.garland-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bulb {
+  fill: #ffe39b;
+  filter: drop-shadow(0 0 6px rgba(255, 216, 122, 0.9));
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+
+.bulb.b2 {
+  animation-delay: 0.9s;
+  fill: #ffd07b;
+}
+
+.bulb.b3 {
+  animation-delay: 1.7s;
+  fill: #fff1c2;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* =========================================================
+   Стартовый экран (Intro)
+   ========================================================= */
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(245, 211, 128, 0.16), transparent 60%),
+    linear-gradient(180deg, #0b1526 0%, #152842 100%);
+  transition: opacity 0.7s ease, visibility 0.7s ease, transform 0.7s ease;
+}
+
+.intro-screen.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.03);
+}
+
+.intro-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 36px 24px;
+  border-radius: 24px;
+  text-align: center;
+  background: rgba(18, 34, 56, 0.72);
+  border: 1px solid rgba(245, 211, 128, 0.28);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(245, 211, 128, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.intro-sparkle {
+  font-size: 26px;
+  margin-bottom: 14px;
+  letter-spacing: 6px;
+}
+
+.intro-title {
+  margin: 0 0 12px;
+  font-family: var(--font-hand);
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow: 0 2px 12px rgba(245, 211, 128, 0.3);
+}
+
+.intro-subtitle {
+  margin: 0 0 28px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #dce4f2;
+}
+
+.start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a140c;
+  background: linear-gradient(135deg, #fce29c 0%, #e6b85c 100%);
+  box-shadow: 0 8px 24px rgba(230, 184, 92, 0.38);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.start-btn:active {
+  transform: scale(0.96);
+}
+
+/* =========================================================
+   Верхняя панель: прогресс + звук
+   ========================================================= */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top)) 64px 12px 16px;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.progress-pill {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(15, 29, 48, 0.72);
+  border: 1px solid rgba(245, 211, 128, 0.38);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 12px rgba(245, 211, 128, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.progress-pill > .progress-star {
+  display: none;
+}
+
+.progress-text {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f9efd8;
+  white-space: nowrap;
+}
+
+.progress-track {
+  width: 100%;
+  min-width: 150px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f5d380, #ffe9b0);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Плавающая кнопка звука в правом верхнем углу */
+.sound-btn {
+  pointer-events: auto;
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 211, 128, 0.45);
+  background: rgba(15, 29, 48, 0.76);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.sound-btn:active {
+  transform: scale(0.92);
+}
+
+.sound-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.sound-icon.is-hidden {
+  display: none;
+}
+
+/* =========================================================
+   Лента Polaroid-карточек (iOS 3D Flip Safe)
+   ========================================================= */
+.main-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: calc(88px + env(safe-area-inset-top)) 20px calc(56px + env(safe-area-inset-bottom));
+  transition: opacity 0.8s ease;
+}
+
+.cards-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  align-items: center;
+}
+
+.polaroid-slot {
+  width: 100%;
+  max-width: 330px;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  transform: rotate(var(--tilt, -2deg));
+  transition: transform 0.35s ease;
+}
+
+.polaroid-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 3.75;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polaroid-card.is-flipped {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Лицевая сторона Polaroid */
+.card-front {
+  background: var(--polaroid-white);
+  padding: 14px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  transform: rotateY(0deg);
+  -webkit-transform: rotateY(0deg);
+}
+
+.photo-frame {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  border-radius: 2px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2b4466 0%, #4b3556 50%, #8f5353 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-fallback {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: rgba(255, 245, 225, 0.9);
+  gap: 8px;
+}
+
+.photo-frame.is-fallback .photo-img {
+  display: none;
+}
+
+.photo-frame.is-fallback .photo-fallback {
+  display: flex;
+}
+
+.photo-fallback-icon {
+  font-size: 2.2rem;
+}
+
+.photo-fallback-label {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.card-caption-wrap {
+  padding-top: 12px;
+  text-align: center;
+}
+
+.card-caption {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  line-height: 1.15;
+  color: var(--ink-caption);
+}
+
+.tap-hint {
+  margin: 4px 0 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: #8c847c;
+}
+
+/* Обратная сторона — тёплая кремовая бумага */
+.card-back {
+  background:
+    repeating-linear-gradient(
+      transparent,
+      transparent 29px,
+      rgba(180, 148, 110, 0.14) 30px
+    ),
+    radial-gradient(circle at 50% 40%, #fdf8ec 0%, var(--cream-paper) 75%, #f3e5ca 100%);
+  border: 10px solid var(--polaroid-white);
+  padding: 22px 18px 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
+}
+
+.card-wish {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  line-height: 1.32;
+  color: var(--ink-dark);
+  word-break: break-word;
+}
+
+.card-stickers {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  transform: rotate(-8deg);
+}
+
+.sticker:nth-child(2) {
+  transform: rotate(10deg);
+}
+
+/* =========================================================
+   Финальный конверт с замочком
+   ========================================================= */
+.envelope-section {
+  margin-top: 52px;
+  display: flex;
+  justify-content: center;
+}
+
+.envelope-wrapper {
+  width: 100%;
+  max-width: 310px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 12px;
+  border-radius: 18px;
+  transition: transform 0.25s ease;
+}
+
+.envelope-body {
+  position: relative;
+  width: 240px;
+  height: 155px;
+  margin: 0 auto 16px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #d7b88c 0%, #c19b6b 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.5s ease, transform 0.3s ease;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 120px solid transparent;
+  border-right: 120px solid transparent;
+  border-top: 84px solid #dfc399;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.16));
+  transform-origin: top center;
+  transition: transform 0.6s ease;
+}
+
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 240, 210, 0.28);
+  pointer-events: none;
+}
+
+.wax-seal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe69d 0%, #d4a13e 70%, #a5771f 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.lock-badge {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(15, 29, 48, 0.92);
+  border: 1.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.envelope-status {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #d6deec;
+}
+
+/* Разблокированное состояние конверта */
+.envelope-wrapper.is-unlocked .lock-badge {
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+.envelope-wrapper.is-unlocked .envelope-body {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    0 0 28px rgba(245, 211, 128, 0.55);
+  animation: pulse-gold 2.2s ease-in-out infinite;
+}
+
+.envelope-wrapper.is-unlocked .envelope-status {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.envelope-wrapper.is-open .envelope-flap {
+  transform: rotateX(180deg);
+}
+
+.envelope-wrapper.is-shaking {
+  animation: shake 0.42s ease;
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 211, 128, 0.4); }
+  50% { box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), 0 0 36px rgba(245, 211, 128, 0.85); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* =========================================================
+   Модальное окно раскрытого письма
+   ========================================================= */
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.letter-modal[hidden] {
+  display: none;
+}
+
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 12, 22, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in 0.35s ease;
+}
+
+.letter-paper {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 32px 24px 28px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 20%, #fffaf0 0%, #f9eed9 100%);
+  color: var(--ink-dark);
+  border: 1px solid #e5d1ac;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: letter-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.close-letter-btn {
+  position: sticky;
+  top: 0;
+  float: right;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(74, 44, 42, 0.2);
+  background: rgba(255, 250, 240, 0.9);
+  color: var(--ink-dark);
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.letter-decor {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.letter-heading {
+  margin: 0 0 16px;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  color: #7c2d2d;
+}
+
+.letter-body {
+  font-family: var(--font-hand);
+  font-size: 1.42rem;
+  line-height: 1.42;
+  color: var(--ink-dark);
+}
+
+.letter-body p {
+  margin: 0 0 12px;
+}
+
+.letter-signature {
+  margin: 18px 0 0;
+  text-align: right;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #7c2d2d;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes letter-pop {
+  from { opacity: 0; transform: translateY(26px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
